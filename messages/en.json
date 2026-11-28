@@ -291,10 +291,14 @@
   "Publications": {
     "metadata": {
       "title": "Publications | Kitsuya Azuma",
-      "description": "Papers, talks, videos, and technical blog posts by Kitsuya Azuma."
+      "description": "Books, papers, talks, videos, and technical blog posts by Kitsuya Azuma."
     },
     "blogTitle": "TECH BLOG",
     "blogPostLabel": "Hatena blog post",
+    "bookTitle": "BOOKS",
+    "bookContributionLabel": "Co-author",
+    "bookChapterTitle": "“Building a Decision Model from Scratch in Go”",
+    "bookChapterDescription": "You’re an engineer at a fictional tech company. You’ve just built a linear classifier that routes user requests to a fixed set of scenarios when your product manager brings you a new task. The assistant needs to decide which tools to call, and the available tools change with every request. This hands-on chapter follows that story as you build a Decision Model in Go with Gemma 3 270M, train it on your own CPU, and try out attention and LoRA.",
     "talkTitle": "TALKS",
     "videoTitle": "VIDEOS",
     "paperTitle": "PAPERS",

@@ -26,6 +26,40 @@ const videos = z.array(PublicationVideoSchema).parse(publication.videos);
     <link rel="preconnect" href="https://www.youtube-nocookie.com">
   </Fragment>
   <TechBlog locale={locale} />
+  <section class="mx-auto max-w-5xl px-4 pt-8" id="books">
+    <div class="my-6 flex justify-center">
+      <h2 class="text-3xl font-bold">{publication.bookTitle}</h2>
+    </div>
+    <a
+      href="https://techbookfest.org/product/qdYrQTrhdH14DSrtBtG1PJ?productVariantID=i9FLgDknpyzZTnyvYkWBcz"
+      target="_blank"
+      rel="noreferrer"
+      class="card card-border grid w-full grid-cols-[auto_minmax(0,1fr)] items-center gap-4 bg-base-100 p-4 shadow-sm transition-colors hover:bg-base-200 sm:gap-x-6 sm:gap-y-2"
+    >
+      <img
+        src="https://techbookfest.org/api/image/h8xtyxxUhz89tTFmGRR6RB.png?size=432"
+        alt=""
+        width="306"
+        height="432"
+        loading="lazy"
+        class="h-auto w-28 rounded-sm sm:row-span-2 sm:w-36"
+      >
+      <div class="sm:self-end">
+        <h3 class="card-title">Unleash Mercari Tech! vol.9</h3>
+        <div class="mt-1 flex flex-wrap items-center gap-2">
+          <span class="text-sm opacity-70"
+            >{publication.bookContributionLabel}</span
+          >
+          <span class="badge badge-sm badge-primary badge-soft">2026</span>
+        </div>
+        <p class="mt-1 text-sm">{publication.bookChapterTitle}</p>
+      </div>
+      <p class="col-span-2 text-sm sm:col-span-1 sm:self-start">
+        {publication.bookChapterDescription}
+      </p>
+    </a>
+  </section>
+
   <section class="mx-auto max-w-5xl px-4 pt-8" id="papers">
     <div class="my-6 flex justify-center">
       <h2 class="text-3xl font-bold">{publication.paperTitle}</h2>

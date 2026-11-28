@@ -299,10 +299,14 @@
   "Publications": {
     "metadata": {
       "title": "発表・執筆 | 東桔也",
-      "description": "東桔也の論文、登壇資料、動画、技術ブログ記事。"
+      "description": "東桔也の書籍、論文、登壇資料、動画、技術ブログ記事。"
     },
     "blogTitle": "TECH BLOG",
     "blogPostLabel": "はてなブログ記事",
+    "bookTitle": "BOOKS",
+    "bookContributionLabel": "共著者",
+    "bookChapterTitle": "「Goでゼロから作って理解するDecision Model」",
+    "bookChapterDescription": "架空のIT企業で働くエンジニアが、ユーザーの発話を決まったシナリオに振り分ける機能を線形層で作ります。ひとまず動いたところで、PMはリクエストごとに異なる候補から呼び出すツールを選んでほしいと頼みます。主人公の試行錯誤を追う物語形式のハンズオンです。Gemma 3 270MをベースにGoでDecision Modelを実装し、手元のCPUで学習させながらAttentionやLoRAを試します。",
     "talkTitle": "TALKS",
     "videoTitle": "VIDEOS",
     "paperTitle": "PAPERS",
