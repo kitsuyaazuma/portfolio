@@ -15,7 +15,7 @@ export const bookList: BookItem[] = [
   },
   {
     name: "絵で見てわかるWeb APIの仕組み",
-    status: "Reading",
+    status: "Finished",
     url: "https://www.shoeisha.co.jp/book/detail/9784798190709",
     imageUrl:
       "https://books.google.com/books/content?vid=isbn:9784798190709&printsec=frontcover&img=1&zoom=1",
