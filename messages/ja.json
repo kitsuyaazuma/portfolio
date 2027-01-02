@@ -1,8 +1,8 @@
 {
   "Metadata": {
-    "title": "東桔也のポートフォリオ",
-    "description": "東桔也のポートフォリオ — プラットフォームエンジニアリング・機械学習・フルスタック開発を専門とするソフトウェアエンジニア。",
-    "keywords": "東桔也, Kitsuya Azuma, ソフトウェアエンジニア, ポートフォリオ, プラットフォームエンジニアリング, 機械学習, Federated Learning"
+    "title": "Kitsuya Azumaのポートフォリオ",
+    "description": "Kitsuya Azumaのポートフォリオ — プラットフォームエンジニアリング・機械学習・フルスタック開発を専門とするソフトウェアエンジニア。",
+    "keywords": "Kitsuya Azuma, ソフトウェアエンジニア, ポートフォリオ, プラットフォームエンジニアリング, 機械学習, Federated Learning"
   },
   "Navigation": {
     "home": "HOME",
@@ -306,8 +306,8 @@
   },
   "Publications": {
     "metadata": {
-      "title": "発表・執筆 | 東桔也",
-      "description": "東桔也の書籍、論文、登壇資料、動画、技術ブログ記事。"
+      "title": "発表・執筆 | Kitsuya Azuma",
+      "description": "Kitsuya Azumaの書籍、論文、登壇資料、動画、技術ブログ記事。"
     },
     "blogTitle": "TECH BLOG",
     "blogPostLabel": "はてなブログ記事",
@@ -381,8 +381,8 @@
   },
   "Reads": {
     "metadata": {
-      "title": "本と記事の記録 | 東桔也",
-      "description": "東桔也が読んだ本と記事の記録。"
+      "title": "本と記事の記録 | Kitsuya Azuma",
+      "description": "Kitsuya Azumaが読んだ本と記事の記録。"
     },
     "bookListTitle": "BOOK LOG",
     "articleListTitle": "ARTICLE LOG"
