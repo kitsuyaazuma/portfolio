@@ -5,7 +5,7 @@ import { getRelativeLocaleUrl } from "astro:i18n";
 import { Icon } from "astro-icon/components";
 import BlogCover from "../../../components/ui/BlogCover.astro";
 import BlogTocList from "../../../components/ui/BlogTocList.astro";
-import { getMessages, type Locale, type PagePath } from "../../../i18n";
+import { getMessages, type Locale, locales, type PagePath } from "../../../i18n";
 import BaseLayout from "../../../layouts/BaseLayout.astro";
 import { type BlogPost, formatDate, getAllPosts } from "../../../lib/blog";
 
@@ -48,6 +48,8 @@ for (const heading of tocHeadings) {
   parents.push(section);
 }
 const original = data.translatedFrom;
+const otherLocale =
+  original ?? locales.find((lang) => lang !== locale && alternates[lang]);
 // Social cards need a raster image, so only custom covers replace the site default.
 const ogImage = data.cover
   ? (await getImage({ src: data.cover, width: 1200, format: "jpg" })).src
@@ -100,18 +102,18 @@ const ogImage = data.cover
       loading="eager"
       class="mb-8 rounded-box border border-base-300"
     />
-    {original && (
+    {otherLocale && (
       <div role="note" class="alert alert-info alert-soft mb-8 text-sm">
         <Icon name="tabler:language" size={20} aria-hidden="true" />
-        <span>
-          {t.translatedNotice}
-          {alternates[original] && (
+        <span class="text-base-content/80">
+          {original && t.translatedNotice}
+          {alternates[otherLocale] && (
             <a
-              href={getRelativeLocaleUrl(original, `blog/${slug}`)}
-              hreflang={original}
-              class="link ms-1"
+              href={getRelativeLocaleUrl(otherLocale, `blog/${slug}`)}
+              hreflang={otherLocale}
+              class:list={["link", { "ms-1": original }]}
             >
-              {t.readOriginal}
+              {original ? t.readOriginal : t.readTranslation}
             </a>
           )}
         </span>
