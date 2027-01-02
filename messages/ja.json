@@ -387,6 +387,16 @@
     "bookListTitle": "BOOK LOG",
     "articleListTitle": "ARTICLE LOG"
   },
+  "Blog": {
+    "title": "BLOG",
+    "backToList": "PUBLICATIONに戻る",
+    "contents": "目次",
+    "sectionLinkCopyHint": "見出しへのリンクをクリップボードにコピーします。",
+    "sectionLinkCopied": "リンクをコピーしました",
+    "updated": "更新",
+    "translatedNotice": "この記事は原文から機械翻訳されています。",
+    "readOriginal": "原文を読む"
+  },
   "Footer": {
     "name": "Kitsuya Azuma"
   }

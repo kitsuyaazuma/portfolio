@@ -9,12 +9,10 @@ const { locale } = Astro.props;
 const { blogTitle, blogPostLabel } = getMessages(locale).Publications;
 ---
 
-<section class="mx-auto max-w-5xl px-4 pt-8" id="tech-blog">
-  <div class="my-6 flex justify-center">
-    <h2 class="text-3xl font-bold">
-      {blogTitle}
-    </h2>
-  </div>
+<section class="mx-auto max-w-5xl px-6 pt-12 md:px-4 md:pt-8" id="tech-blog">
+  <h2 class="mb-5 text-2xl font-bold md:my-6 md:text-center md:text-3xl">
+    {blogTitle}
+  </h2>
   <div
     class="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5"
   >

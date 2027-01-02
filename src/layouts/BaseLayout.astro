@@ -15,21 +15,51 @@ interface Props {
   locale: Locale;
   page: PagePath;
   notFound?: boolean;
+  /** Overrides the per-page metadata from `messages/*.json` (used by blog posts). */
+  meta?: {
+    title: string;
+    description: string;
+    publishedTime?: Date;
+    /** Path or URL of the social card image. Defaults to the site image. */
+    image?: string;
+  };
+  /**
+   * Pages that exist in each locale. Defaults to `page` in every locale.
+   * A locale without an entry gets no hreflang link, and its language
+   * switcher falls back to that locale's publications page.
+   */
+  alternates?: Partial<Record<Locale, PagePath>>;
 }
 
-const { locale, page, notFound = false } = Astro.props;
+const { locale, page, notFound = false, meta, alternates } = Astro.props;
 const messages = getMessages(locale);
 const metadata = messages.Metadata;
 const pageMetadata =
-  page === "/publications"
+  meta ??
+  (page === "/publications"
     ? messages.Publications.metadata
     : page === "/reads"
       ? messages.Reads.metadata
-      : metadata;
+      : metadata);
 const title = pageMetadata.title;
 const description = pageMetadata.description;
 const canonical = new URL(localizedPath(locale, page), SITE_URL).href;
-const imageUrl = new URL("/opengraph-image.png", SITE_URL).href;
+const alternatePages = locales.flatMap((lang) => {
+  const alternate = alternates ? alternates[lang] : page;
+  return alternate === undefined ? [] : [{ lang, page: alternate }];
+});
+const languageHrefs = Object.fromEntries(
+  locales.map((lang) => [
+    lang,
+    localizedPath(
+      lang,
+      alternatePages.find((alt) => alt.lang === lang)?.page ?? "/publications",
+    ),
+  ]),
+) as Record<Locale, string>;
+const defaultAlternate =
+  alternatePages.find((alt) => alt.lang === "en") ?? alternatePages[0];
+const imageUrl = new URL(meta?.image ?? "/opengraph-image.png", SITE_URL).href;
 const gaId = import.meta.env.PUBLIC_GA_ID;
 const person = {
   "@context": "https://schema.org",
@@ -56,21 +86,35 @@ const person = {
     >
     {!notFound && <link rel="canonical" href={canonical} />}
     {!notFound &&
-      locales.map((lang) => (
+      alternatePages.map((alt) => (
         <link
           rel="alternate"
-          hreflang={lang}
-          href={new URL(localizedPath(lang, page), SITE_URL).href}
+          hreflang={alt.lang}
+          href={new URL(localizedPath(alt.lang, alt.page), SITE_URL).href}
         />
       ))}
-    {!notFound && (
+    {!notFound && defaultAlternate && (
       <link
         rel="alternate"
         hreflang="x-default"
-        href={new URL(localizedPath("en", page), SITE_URL).href}
+        href={
+          new URL(
+            localizedPath(defaultAlternate.lang, defaultAlternate.page),
+            SITE_URL,
+          ).href
+        }
       />
     )}
-    <meta property="og:type" content="website">
+    <meta
+      property="og:type"
+      content={meta?.publishedTime ? "article" : "website"}
+    >
+    {meta?.publishedTime && (
+      <meta
+        property="article:published_time"
+        content={meta.publishedTime.toISOString()}
+      />
+    )}
     <meta property="og:site_name" content={metadata.title}>
     <meta property="og:locale" content={locale === "ja" ? "ja_JP" : "en_US"}>
     <meta property="og:title" content={title}>
@@ -113,7 +157,7 @@ const person = {
       <header
         class="sticky top-0 z-50 h-[50px] border-b border-base-300 bg-base-100"
       >
-        <Header locale={locale} page={page} />
+        <Header locale={locale} page={page} languageHrefs={languageHrefs} />
       </header>
       <main class="flex-1">
         <slot />

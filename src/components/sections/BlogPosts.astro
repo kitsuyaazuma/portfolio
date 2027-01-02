@@ -1,0 +1,58 @@
+---
+import { getRelativeLocaleUrl } from "astro:i18n";
+import { getMessages, type Locale } from "../../i18n";
+import { formatDate, getAllPosts } from "../../lib/blog";
+import BlogCover from "../ui/BlogCover.astro";
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const t = getMessages(locale).Blog;
+const posts = (await getAllPosts()).filter((post) => post.locale === locale);
+---
+
+{posts.length > 0 && (
+  <section class="mx-auto max-w-5xl px-6 pt-12 md:px-4 md:pt-8" id="blog">
+    <h2 class="mb-5 text-2xl font-bold md:my-6 md:text-center md:text-3xl">
+      {t.title}
+    </h2>
+    <ul class="flex flex-col gap-5 md:gap-4">
+      {posts.map((post) => (
+        <li>
+          <a
+            href={getRelativeLocaleUrl(locale, `blog/${post.slug}`)}
+            class="card card-border overflow-hidden bg-base-100 shadow-sm transition-colors hover:bg-base-200 md:card-side"
+          >
+            <figure class="shrink-0 md:w-64">
+              <BlogCover
+                title={post.data.title}
+                cover={post.data.cover}
+                width={512}
+              />
+            </figure>
+            <div class="card-body min-w-0 gap-2 p-5 sm:p-6">
+              <h3 class="card-title line-clamp-2 text-base sm:text-lg">
+                {post.data.title}
+              </h3>
+              <div class="flex flex-wrap items-center gap-2">
+                <time
+                  datetime={post.data.pubDate.toISOString()}
+                  class="pr-2 text-sm opacity-60"
+                >
+                  {formatDate(post.data.pubDate, locale)}
+                </time>
+                {post.data.draft && (
+                  <span class="badge badge-sm badge-warning">draft</span>
+                )}
+              </div>
+              <p class="hidden text-sm sm:line-clamp-2">
+                {post.data.description}
+              </p>
+            </div>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </section>
+)}

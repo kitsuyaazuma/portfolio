@@ -11,14 +11,18 @@ import {
 interface Props {
   locale: Locale;
   page: PagePath;
+  languageHrefs: Record<Locale, string>;
 }
-const { locale, page } = Astro.props;
+const { locale, page, languageHrefs } = Astro.props;
 const { Navigation: navigation, Footer: footer } = getMessages(locale);
 const links: { page: PagePath; label: string }[] = [
   { page: "", label: navigation.home },
   { page: "/publications", label: navigation.publication },
   { page: "/reads", label: navigation.reads },
 ];
+// Blog posts are listed as a section of the publications page.
+const activePage: PagePath = page.startsWith("/blog/") ? "/publications" : page;
+const isActive = (linkPage: PagePath) => activePage === linkPage;
 const name = footer.name;
 ---
 
@@ -62,7 +66,7 @@ const name = footer.name;
             href={localizedPath(locale, link.page)}
             aria-current={page === link.page ? "page" : undefined}
             class:list={[
-              page === link.page &&
+              isActive(link.page) &&
                 "bg-neutral font-medium text-neutral-content",
             ]}
           >
@@ -75,7 +79,7 @@ const name = footer.name;
     <nav class="join hidden sm:flex" aria-label={navigation.languageLabel}>
       {locales.map((lang) => (
         <a
-          href={localizedPath(lang, page)}
+          href={languageHrefs[lang]}
           hreflang={lang}
           lang={lang}
           class:list={[
@@ -105,7 +109,7 @@ const name = footer.name;
                 href={localizedPath(locale, link.page)}
                 aria-current={page === link.page ? "page" : undefined}
                 class:list={[
-                  page === link.page &&
+                  isActive(link.page) &&
                     "bg-neutral font-medium text-neutral-content",
                 ]}
               >
@@ -118,7 +122,7 @@ const name = footer.name;
           <nav class="join" aria-label={navigation.languageLabel}>
             {locales.map((lang) => (
               <a
-                href={localizedPath(lang, page)}
+                href={languageHrefs[lang]}
                 hreflang={lang}
                 lang={lang}
                 class:list={[

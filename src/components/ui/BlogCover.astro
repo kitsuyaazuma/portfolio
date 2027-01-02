@@ -1,0 +1,69 @@
+---
+import { Image } from "astro:assets";
+import type { ImageMetadata } from "astro";
+import { AUTHOR_NAME } from "../../lib/seo";
+
+interface Props {
+  title: string;
+  cover?: ImageMetadata;
+  /** Rendered width hint for the optimized custom cover. */
+  width?: number;
+  loading?: "eager" | "lazy";
+  class?: string;
+}
+const {
+  title,
+  cover,
+  width = 1200,
+  loading = "lazy",
+  class: className,
+} = Astro.props;
+
+// Generated covers pick a lemonade theme color from the title, so each post
+// keeps the same color across builds.
+const palettes = [
+  "bg-primary text-primary-content",
+  "bg-secondary text-secondary-content",
+  "bg-accent text-accent-content",
+  "bg-neutral text-neutral-content",
+];
+const hash = [...title].reduce(
+  (acc, char) => (acc * 31 + (char.codePointAt(0) ?? 0)) >>> 0,
+  7,
+);
+const palette = palettes[hash % palettes.length];
+---
+
+<div
+  class:list={[
+    "@container relative aspect-[1200/630] w-full overflow-hidden",
+    className,
+  ]}
+>
+  {cover ? (
+    <Image
+      src={cover}
+      alt=""
+      width={width}
+      loading={loading}
+      class="absolute inset-0 h-full w-full object-cover"
+    />
+  ) : (
+    <div
+      class:list={[
+        "absolute inset-0 flex flex-col justify-between p-[6cqw]",
+        palette,
+      ]}
+      aria-hidden="true"
+    >
+      <div class="absolute -top-[20cqw] -right-[12cqw] size-[55cqw] rounded-full bg-current opacity-10"></div>
+      <div class="absolute -bottom-[28cqw] -left-[10cqw] size-[45cqw] rounded-full bg-current opacity-10"></div>
+      <p class="relative line-clamp-3 text-[6.5cqw] leading-[1.35] font-bold text-balance [word-break:auto-phrase] @max-3xs:text-[9cqw]">
+        {title}
+      </p>
+      <p class="relative text-[3cqw] font-medium opacity-80 @max-3xs:hidden">
+        {AUTHOR_NAME}
+      </p>
+    </div>
+  )}
+</div>

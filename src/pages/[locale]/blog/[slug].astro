@@ -1,0 +1,274 @@
+---
+import { getImage } from "astro:assets";
+import { render } from "astro:content";
+import { getRelativeLocaleUrl } from "astro:i18n";
+import { Icon } from "astro-icon/components";
+import BlogCover from "../../../components/ui/BlogCover.astro";
+import BlogTocList from "../../../components/ui/BlogTocList.astro";
+import { getMessages, type Locale, type PagePath } from "../../../i18n";
+import BaseLayout from "../../../layouts/BaseLayout.astro";
+import { type BlogPost, formatDate, getAllPosts } from "../../../lib/blog";
+
+export async function getStaticPaths() {
+  const posts = await getAllPosts();
+  return posts.map((post) => {
+    const alternates: Partial<Record<Locale, PagePath>> = Object.fromEntries(
+      posts
+        .filter((other) => other.slug === post.slug)
+        .map((other) => [other.locale, `/blog/${other.slug}` as const]),
+    );
+    return {
+      params: { locale: post.locale, slug: post.slug },
+      props: { post, alternates },
+    };
+  });
+}
+
+interface Props {
+  post: BlogPost;
+  alternates: Partial<Record<Locale, PagePath>>;
+}
+const { post, alternates } = Astro.props;
+const { locale, slug, data } = post;
+const t = getMessages(locale).Blog;
+const { Content, headings } = await render(post);
+const tocHeadings = headings.filter(
+  ({ depth, slug, text }) => depth >= 2 && depth <= 4 && slug && text.trim(),
+);
+type Section = (typeof headings)[number] & { subsections: Section[] };
+const sections: Section[] = [];
+const parents: Section[] = [];
+for (const heading of tocHeadings) {
+  while ((parents.at(-1)?.depth ?? 0) >= heading.depth) {
+    parents.pop();
+  }
+  const section: Section = { ...heading, subsections: [] };
+  const siblings = parents.at(-1)?.subsections ?? sections;
+  siblings.push(section);
+  parents.push(section);
+}
+const original = data.translatedFrom;
+// Social cards need a raster image, so only custom covers replace the site default.
+const ogImage = data.cover
+  ? (await getImage({ src: data.cover, width: 1200, format: "jpg" })).src
+  : undefined;
+---
+
+<BaseLayout
+  locale={locale}
+  page={`/blog/${slug}`}
+  alternates={alternates}
+  meta={{
+    title: `${data.title} | Kitsuya Azuma`,
+    description: data.description,
+    publishedTime: data.pubDate,
+    image: ogImage,
+  }}
+>
+  <article class="mx-auto max-w-3xl px-6 py-10 md:px-4 md:py-12">
+    <a
+      href={`${getRelativeLocaleUrl(locale, "publications")}#blog`}
+      class="btn btn-ghost btn-sm mb-6 gap-1 px-2"
+    >
+      <Icon name="tabler:arrow-left" size={16} aria-hidden="true" />
+      {t.backToList}
+    </a>
+    <header class="mb-8 flex flex-col gap-3">
+      <div
+        class="flex flex-wrap items-center gap-2 text-sm text-base-content/60"
+      >
+        <time datetime={data.pubDate.toISOString()}>
+          {formatDate(data.pubDate, locale)}
+        </time>
+        {data.updatedDate && (
+          <span>
+            ({t.updated}:{" "}
+            <time datetime={data.updatedDate.toISOString()}>
+              {formatDate(data.updatedDate, locale)}
+            </time>
+            )
+          </span>
+        )}
+        {data.draft && <span class="badge badge-warning badge-sm">draft</span>}
+      </div>
+      <h1 class="text-3xl font-bold leading-tight sm:text-4xl">{data.title}</h1>
+    </header>
+    <BlogCover
+      title={data.title}
+      cover={data.cover}
+      width={1536}
+      loading="eager"
+      class="mb-8 rounded-box border border-base-300"
+    />
+    {original && (
+      <div role="note" class="alert alert-info alert-soft mb-8 text-sm">
+        <Icon name="tabler:language" size={20} aria-hidden="true" />
+        <span>
+          {t.translatedNotice}
+          {alternates[original] && (
+            <a
+              href={getRelativeLocaleUrl(original, `blog/${slug}`)}
+              hreflang={original}
+              class="link ms-1"
+            >
+              {t.readOriginal}
+            </a>
+          )}
+        </span>
+      </div>
+    )}
+    {tocHeadings.length > 1 && (
+      <details
+        class="group mb-8 rounded-box border border-base-300 text-sm"
+        data-blog-toc
+      >
+        <summary class="flex cursor-pointer list-none items-center justify-between gap-2 px-4 py-3 font-semibold sm:px-5 [&::-webkit-details-marker]:hidden">
+          {t.contents}
+          <Icon
+            name="tabler:chevron-down"
+            size={16}
+            aria-hidden="true"
+            class="text-base-content/60 transition-transform group-open:rotate-180"
+          />
+        </summary>
+        <nav aria-label={t.contents} class="px-4 pb-3 sm:px-5">
+          <BlogTocList sections={sections} />
+        </nav>
+      </details>
+    )}
+    <div class="prose max-w-none">
+      <Content />
+    </div>
+    <p class="sr-only" id="section-link-copy-hint">{t.sectionLinkCopyHint}</p>
+    <div
+      class="pointer-events-none fixed inset-x-4 bottom-6 z-[60] flex justify-center"
+      role="status"
+    >
+      <span
+        class="rounded-full bg-neutral px-4 py-2 text-sm font-medium text-neutral-content shadow-sm empty:hidden"
+        data-section-link-copied={t.sectionLinkCopied}
+      ></span>
+    </div>
+  </article>
+</BaseLayout>
+
+<script>
+const toc = document.querySelector<HTMLDetailsElement>("[data-blog-toc]");
+if (toc) {
+  const desktop = window.matchMedia("(min-width: 48rem)");
+  const syncToc = () => {
+    toc.open = desktop.matches;
+  };
+  syncToc();
+  desktop.addEventListener("change", syncToc);
+}
+
+const copyStatus = document.querySelector<HTMLElement>(
+  "[data-section-link-copied]",
+);
+let hideStatus: number | undefined;
+
+document
+  .querySelector<HTMLElement>(".prose")
+  ?.addEventListener("click", async (event) => {
+    if (
+      event.defaultPrevented ||
+      event.button !== 0 ||
+      event.metaKey ||
+      event.ctrlKey ||
+      event.shiftKey ||
+      event.altKey
+    )
+      return;
+    if (!(event.target instanceof Element)) return;
+    const link = event.target.closest<HTMLAnchorElement>("a.blog-heading-link");
+    if (!link || !copyStatus || !navigator.clipboard) return;
+
+    try {
+      await navigator.clipboard.writeText(link.href);
+    } catch {
+      return;
+    }
+
+    window.clearTimeout(hideStatus);
+    copyStatus.textContent = copyStatus.dataset.sectionLinkCopied ?? "";
+    hideStatus = window.setTimeout(() => {
+      copyStatus.textContent = "";
+    }, 2400);
+  });
+</script>
+
+<style>
+.prose :global(details) {
+  margin-block: 1.25em;
+  padding-inline: 0.875rem;
+  border: 1px solid var(--color-base-300);
+  border-radius: 0.5rem;
+}
+
+.prose :global(details > summary) {
+  padding-block: 0.625rem;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.prose :global(details > summary + *) {
+  margin-block-start: 0.25rem;
+}
+
+.prose :global(details > :last-child:not(summary)) {
+  margin-block-end: 0.875rem;
+}
+
+.prose :global(:is(h2, h3, h4, h5, h6)[id]) {
+  position: relative;
+  scroll-margin-top: 4.5rem;
+}
+
+.prose :global(.blog-heading-link) {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-end: 100%;
+  display: none;
+  inline-size: 1.5rem;
+  block-size: max(1.5rem, 1lh);
+  place-items: center start;
+  color: var(--color-base-content);
+  opacity: 0;
+}
+
+.prose :global(.blog-heading-link::before) {
+  content: "";
+  inline-size: 0.875rem;
+  block-size: 0.875rem;
+  background: currentColor;
+  mask:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m9 15 6-6m-4-3 .463-.536a5 5 0 0 1 7.071 7.072L18 13m-5 5-.397.534a5.07 5.07 0 0 1-7.127 0 4.97 4.97 0 0 1 0-7.071L6 11'/%3E%3C/svg%3E")
+    center / contain no-repeat;
+}
+
+@media (48rem <= width < 50rem) {
+  .prose :global(.blog-heading-link) {
+    inline-size: 1rem;
+  }
+
+  .prose :global(.blog-heading-link::before) {
+    inline-size: 0.75rem;
+    block-size: 0.75rem;
+  }
+}
+
+@media (width >= 48rem) and (hover: hover) {
+  .prose :global(.blog-heading-link) {
+    display: grid;
+  }
+
+  .prose :global(:is(h2, h3, h4, h5, h6):hover .blog-heading-link) {
+    opacity: 0.55;
+  }
+}
+
+.prose :global(.blog-heading-link:focus-visible) {
+  opacity: 0.8;
+}
+</style>

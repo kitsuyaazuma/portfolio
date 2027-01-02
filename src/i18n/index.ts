@@ -1,10 +1,10 @@
 import { getRelativeLocaleUrl } from "astro:i18n";
 import en from "../../messages/en.json";
 import ja from "../../messages/ja.json";
+import type { Locale } from "./locales";
 
-export const locales = ["en", "ja"] as const;
-export type Locale = (typeof locales)[number];
-export type PagePath = "" | "/publications" | "/reads";
+export { type Locale, locales } from "./locales";
+export type PagePath = "" | "/publications" | "/reads" | `/blog/${string}`;
 
 const messages = { en, ja };
 

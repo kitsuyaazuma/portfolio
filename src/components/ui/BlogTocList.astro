@@ -1,0 +1,33 @@
+---
+interface Section {
+  slug: string;
+  text: string;
+  subsections: Section[];
+}
+
+interface Props {
+  sections: Section[];
+  nested?: boolean;
+}
+
+const { sections, nested = false } = Astro.props;
+---
+
+<ul
+  class:list={[
+    "ps-5",
+    nested ? "list-[circle]" : "list-disc text-base-content/80",
+  ]}
+>
+  {sections.map(({ slug, text, subsections }) => (
+    <li>
+      <a
+        class="link link-hover inline-block py-1"
+        href={`#${encodeURIComponent(slug)}`}
+      >
+        {text}
+      </a>
+      {subsections.length > 0 && <Astro.self sections={subsections} nested />}
+    </li>
+  ))}
+</ul>

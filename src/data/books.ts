@@ -17,6 +17,7 @@ export const bookList: BookItem[] = [
     name: "絵で見てわかるWeb APIの仕組み",
     status: "Finished",
     url: "https://www.shoeisha.co.jp/book/detail/9784798190709",
+    amazonUrl: "https://amzn.asia/d/0fkU7sFF",
     imageUrl:
       "https://books.google.com/books/content?vid=isbn:9784798190709&printsec=frontcover&img=1&zoom=1",
   },
@@ -24,6 +25,7 @@ export const bookList: BookItem[] = [
     name: "Thinking in Platforms: Platform engineering as the operating model for work in the AI era",
     status: "Finished",
     url: "https://weaveintelligence.io/thinking-in-platforms-book",
+    amazonUrl: "https://amzn.asia/d/01N5pboD",
     imageUrl: "https://m.media-amazon.com/images/I/71fn6jAj3EL._SY522_.jpg",
   },
   {

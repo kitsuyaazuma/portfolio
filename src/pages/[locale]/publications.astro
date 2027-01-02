@@ -1,6 +1,7 @@
 ---
 import { Icon } from "astro-icon/components";
 import { z } from "zod";
+import BlogPosts from "../../components/sections/BlogPosts.astro";
 import TechBlog from "../../components/sections/TechBlog.astro";
 import { getMessages, type Locale, locales } from "../../i18n";
 import BaseLayout from "../../layouts/BaseLayout.astro";
@@ -25,11 +26,12 @@ const videos = z.array(PublicationVideoSchema).parse(publication.videos);
     <link rel="preconnect" href="https://speakerdeck.com">
     <link rel="preconnect" href="https://www.youtube-nocookie.com">
   </Fragment>
+  <BlogPosts locale={locale} />
   <TechBlog locale={locale} />
-  <section class="mx-auto max-w-5xl px-4 pt-8" id="books">
-    <div class="my-6 flex justify-center">
-      <h2 class="text-3xl font-bold">{publication.bookTitle}</h2>
-    </div>
+  <section class="mx-auto max-w-5xl px-6 pt-12 md:px-4 md:pt-8" id="books">
+    <h2 class="mb-5 text-2xl font-bold md:my-6 md:text-center md:text-3xl">
+      {publication.bookTitle}
+    </h2>
     <a
       href="https://techbookfest.org/product/qdYrQTrhdH14DSrtBtG1PJ?productVariantID=i9FLgDknpyzZTnyvYkWBcz"
       target="_blank"
@@ -60,10 +62,10 @@ const videos = z.array(PublicationVideoSchema).parse(publication.videos);
     </a>
   </section>
 
-  <section class="mx-auto max-w-5xl px-4 pt-8" id="papers">
-    <div class="my-6 flex justify-center">
-      <h2 class="text-3xl font-bold">{publication.paperTitle}</h2>
-    </div>
+  <section class="mx-auto max-w-5xl px-6 pt-12 md:px-4 md:pt-8" id="papers">
+    <h2 class="mb-5 text-2xl font-bold md:my-6 md:text-center md:text-3xl">
+      {publication.paperTitle}
+    </h2>
     {papers.map((paper) => (
       <a
         href={paper.url}
@@ -101,10 +103,10 @@ const videos = z.array(PublicationVideoSchema).parse(publication.videos);
     ))}
   </section>
 
-  <section class="mx-auto max-w-5xl px-4 pt-8" id="talks">
-    <div class="my-6 flex justify-center">
-      <h2 class="text-3xl font-bold">{publication.talkTitle}</h2>
-    </div>
+  <section class="mx-auto max-w-5xl px-6 pt-12 md:px-4 md:pt-8" id="talks">
+    <h2 class="mb-5 text-2xl font-bold md:my-6 md:text-center md:text-3xl">
+      {publication.talkTitle}
+    </h2>
     {talks.map((talk, index) => (
       <div>
         <div class="mb-4">
@@ -144,10 +146,10 @@ const videos = z.array(PublicationVideoSchema).parse(publication.videos);
     ))}
   </section>
 
-  <section class="mx-auto max-w-5xl px-4 pt-8" id="videos">
-    <div class="my-6 flex justify-center">
-      <h2 class="text-3xl font-bold">{publication.videoTitle}</h2>
-    </div>
+  <section class="mx-auto max-w-5xl px-6 pt-12 md:px-4 md:pt-8" id="videos">
+    <h2 class="mb-5 text-2xl font-bold md:my-6 md:text-center md:text-3xl">
+      {publication.videoTitle}
+    </h2>
     <div class="space-y-8">
       {videos.map((video, index) => (
         <div>

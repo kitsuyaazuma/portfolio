@@ -5,6 +5,7 @@ export type BookItem = {
   name: string;
   status: BookStatus;
   url: string;
+  amazonUrl?: string;
   imageUrl: string;
 };
 
